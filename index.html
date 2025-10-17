@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Markdown Renderer</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Highlight.js CSS -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/default.min.css">
+    <style>
+        #markdown-output {
+            padding: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <h1>Markdown Renderer</h1>
+                <div id="markdown-output" class="border rounded shadow-sm">
+                    <!-- Markdown will be rendered here -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Marked.js -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <!-- Highlight.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <!-- Bootstrap JS (optional, for some Bootstrap features) -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Function to fetch and render the markdown
+        async function renderMarkdown() {
+            try {
+                const response = await fetch('input.md');
+                if (!response.ok) {
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                const markdownText = await response.text();
+                const html = marked.parse(markdownText);
+                document.getElementById('markdown-output').innerHTML = html;
+                // Highlight code blocks after rendering
+                document.querySelectorAll('pre code').forEach((block) => {
+                    hljs.highlightBlock(block);
+                });
+            } catch (error) {
+                console.error('Error fetching or rendering markdown:', error);
+                document.getElementById('markdown-output').innerHTML = '<div class="alert alert-danger">Error loading or rendering Markdown.  Check the console for details.</div>';
+            }
+        }
+
+        // Call the render function when the page loads
+        window.onload = renderMarkdown;
+    </script>
+</body>
+</html>
